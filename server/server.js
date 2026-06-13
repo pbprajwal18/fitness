@@ -9,9 +9,11 @@ const app = express();
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
+const fs = require("fs");
 // Serve up static assets
-if (process.env.NODE_ENV === "production") {
-  app.use(express.static(path.join(__dirname, "../client/build")));
+const buildPath = path.join(__dirname, "../client/build");
+if (process.env.NODE_ENV === "production" || fs.existsSync(buildPath)) {
+  app.use(express.static(buildPath));
 }
 
 // app.get('*', (req, res) => {
