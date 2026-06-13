@@ -1,7 +1,30 @@
 const fs = require("fs");
-const { Document, Packer, Paragraph, TextRun, HeadingLevel, PageBreak, Table, TableRow, TableCell, AlignmentType, BorderStyle } = require("docx");
+const path = require("path");
+const { Document, Packer, Paragraph, TextRun, HeadingLevel, PageBreak, Table, TableRow, TableCell, AlignmentType, BorderStyle, ImageRun } = require("docx");
 
 console.log("Generating FitTrack-Report.docx...");
+
+// Utility to create image paragraph
+function makeImage(relativePath, width, height) {
+    const filePath = path.join(__dirname, relativePath);
+    if (!fs.existsSync(filePath)) {
+        console.warn("Warning: Image file not found at " + filePath);
+        return new Paragraph({ text: "[Image Not Found: " + relativePath + "]" });
+    }
+    return new Paragraph({
+        children: [
+            new ImageRun({
+                data: fs.readFileSync(filePath),
+                transformation: {
+                    width: width,
+                    height: height,
+                },
+            }),
+        ],
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 240, after: 240 },
+    });
+}
 
 // Utility to create styled heading
 function makeHeading(text, level, pageBreakBefore = false) {
@@ -388,7 +411,10 @@ const doc = new Document({
             makeParagraph(
                 "The core entity is the User, which has a 1:N relationship with Exercise logs. An Exercise log references a User ID and acts as a base record. It links to either a Cardio or a Resistance document, establishing a polymorphic or subclass relationship. Database transactions maintain cascade delete rules."
             ),
-            makeFigPlaceholder("[Fig 3.3 – Detailed ER Diagram]"),
+            makeImage("client/src/assets/screenshots/er_diagram_simple.jpg", 500, 281),
+            makeFigPlaceholder("[Fig 3.3 – Simple ER Diagram]"),
+            makeImage("client/src/assets/screenshots/er_diagram_detailed.jpg", 500, 281),
+            makeFigPlaceholder("[Fig 3.4 – Detailed MongoDB ER Diagram]"),
 
             makeHeading("3.9 Database Schema Summary", HeadingLevel.HEADING_2),
             // Schema Table
@@ -550,9 +576,12 @@ const doc = new Document({
             makeParagraph("- Workout History displays exercise-specific cards sorted chronologically."),
             makeParagraph("- Delete functionality removes records from MongoDB and updates the logs view in real-time."),
 
+            makeImage("client/src/assets/screenshots/home_landing.jpg", 500, 281),
             makeFigPlaceholder("[Fig 6.1 – Fitness Tracker Home Page]"),
             makeFigPlaceholder("[Fig 6.2 – User Authentication / Login Page]"),
+            makeImage("client/src/assets/screenshots/add_exercise.png", 500, 281),
             makeFigPlaceholder("[Fig 6.3 – Exercise Selection Page]"),
+            makeImage("client/src/assets/screenshots/add_cardio_form.jpg", 500, 281),
             makeFigPlaceholder("[Fig 6.4 – Add Cardio Exercise Form]"),
             makeFigPlaceholder("[Fig 6.5 – Add Resistance Exercise Form]"),
             makeFigPlaceholder("[Fig 6.6 – Workout History Logger Page]"),
